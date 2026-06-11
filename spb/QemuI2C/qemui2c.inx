@@ -1,0 +1,75 @@
+;/*++
+;
+;Copyright (c) Microsoft Corporation.  All rights reserved.
+;
+;Module Name:
+;    qemui2c.inf
+;
+;Abstract:
+;    INF file for installing the QEMU I2C SPB Controller Driver.
+;    Matches the QEMU "ODP socket-backed I2C controller" exposed
+;    via ACPI _HID "QEMU0001".
+;
+;Installation Notes:
+;    Using Devcon: Type "devcon update qemui2c.inf ACPI\QEMU0001" to install
+;
+;Important:
+;    This INF depends on features for the Driver Store DIRIDs which are available starting Windows 10 1709
+;
+;--*/
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider=%ProviderString%
+DriverVer=06/21/2006,6.1.7779.2
+CatalogFile = qemui2c.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskId1%,,,""
+
+[SourceDisksFiles]
+qemui2c.sys  = 1,,
+
+;*****************************************
+; qemui2c  Install Section
+;*****************************************
+
+[Manufacturer]
+%StdMfg%=Standard,NT$ARCH$.10.0...16299
+
+[Standard.NT$ARCH$.10.0...16299]
+%qemui2c.DeviceDesc%=qemui2c_Device, ACPI\QEMU0001
+
+[qemui2c_Device.NT]
+CopyFiles=Drivers_Dir
+
+[Drivers_Dir]
+qemui2c.sys
+
+
+;-------------- Service installation
+[qemui2c_Device.NT.Services]
+AddService = qemui2c,%SPSVCINST_ASSOCSERVICE%, qemui2c_Service_Inst
+
+; -------------- qemui2c driver install sections
+[qemui2c_Service_Inst]
+DisplayName    = %qemui2c.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\qemui2c.sys
+Dependencies   = SpbCx
+
+[Strings]
+SPSVCINST_ASSOCSERVICE= 0x00000002
+ProviderString = "QEMU ODP Sample"
+StdMfg = "(Standard system devices)"
+DiskId1 = "QEMU I2C Controller Installation Disk #1"
+qemui2c.DeviceDesc = "QEMU I2C Controller Driver"
+qemui2c.SVCDESC = "QEMU I2C Controller Service"
