@@ -22,7 +22,7 @@ Class=System
 ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
 Provider=%ProviderString%
 DriverVer=06/21/2006,6.1.7779.2
-CatalogFile = SpbSamples.cat
+CatalogFile = skeletoni2c.cat
 PnpLockdown = 1
 
 [DestinationDirs]
@@ -42,7 +42,7 @@ skeletoni2c.sys  = 1,,
 %StdMfg%=Standard,NT$ARCH$.10.0...16299
 
 [Standard.NT$ARCH$.10.0...16299]
-%skeletoni2c.DeviceDesc%=skeletoni2c_Device, ACPI\skeletoni2c
+%skeletoni2c.DeviceDesc%=skeletoni2c_Device, ACPI\QEMU0001
 
 [skeletoni2c_Device.NT]
 CopyFiles=Drivers_Dir
