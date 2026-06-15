@@ -160,8 +160,8 @@ typedef struct _SIM_GPIO_REGISTERS {
     ULONG GPIOIEV;                // @ 0x40C (interrupt event: 1=rising/high, 0=falling/low)
     ULONG GPIOIE;                 // @ 0x410 (interrupt enable)
     ULONG GPIORIS;                // @ 0x414 (raw interrupt status)
-    ULONG GPIOMIC;                // @ 0x418 (masked interrupt clear)
-    ULONG padding2;               // Padding to 0x420
+    ULONG GPIOMIS;                // @ 0x418 (masked interrupt status, read-only)
+    ULONG GPIOIC;                 // @ 0x41C (interrupt clear, write-1-to-clear)
     ULONG GPIOCR;                 // @ 0x420 (commit register)
 } SIM_GPIO_REGISTERS, *PSIM_GPIO_REGISTERS;
 
@@ -1436,7 +1436,7 @@ Environment:
 
     //
     // NOTE: If the GPIO controller supports a separate set of mask registers,
-    //       then any stale value must be cleared here. PL061 has GPIOMIC for
+    //       then any stale value must be cleared here. PL061 has GPIOIC for
     //       this purpose, which we use below.
     //
 
@@ -1445,7 +1445,7 @@ Environment:
     //
 
     PinValue = (1 << PinNumber);
-    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOMIC, PinValue);
+    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOIC, PinValue);
 
     //
     // Enable the interrupt by setting the bit in the interrupt enable register.
@@ -1970,12 +1970,12 @@ Environment:
     SimGpioRegisters = GpioBank->Registers;
 
     //
-    // Clear the bits that are set in the ClearActiveMask parameter using GPIOMIC.
-    // Writing 1 to GPIOMIC clears the corresponding bit in GPIORIS.
+    // Clear the bits that are set in the ClearActiveMask parameter using GPIOIC.
+    // Writing 1 to GPIOIC clears the corresponding bit in GPIORIS.
     //
 
     PinValue = (ULONG)ClearParameters->ClearActiveMask;
-    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOMIC, PinValue);
+    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOIC, PinValue);
 
     //
     // Set the bitmask of pins that could not be successfully cleared.
@@ -2068,11 +2068,11 @@ Environment:
     }
 
     //
-    // Clear any stale status bits from the previous configuration using GPIOMIC.
+    // Clear any stale status bits from the previous configuration using GPIOIC.
     //
 
     PinValue = (1 << PinNumber);
-    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOMIC, PinValue);
+    WRITE_REGISTER_ULONG(&SimGpioRegisters->GPIOIC, PinValue);
 
     // GPIOIS: 1 = level, 0 = edge.
     PinValue = READ_REGISTER_ULONG(&SimGpioRegisters->GPIOIS);
